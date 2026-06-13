@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Videy - Free and Simple Video Hosting</title>
+    <link rel="icon" type="image/jpeg" href="https://i.ibb.co.com/prLcyn2Z/favicon.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;}
+        body{font-family:'Inter',sans-serif;background:#fff;color:#111827;min-height:100vh;display:flex;flex-direction:column}
+        header{width:100%;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;max-width:1280px;margin:0 auto}
+        .logo{font-family:'Poppins',sans-serif;font-weight:600;font-size:1.6rem;letter-spacing:-0.05em;text-decoration:none;color:#111827}
+        .btn-upload-nav{background:#111827;color:#fff;padding:.5rem 1rem;border-radius:9999px;font-size:.9rem;font-weight:500;text-decoration:none;transition:background .2s}
+        .btn-upload-nav:hover{background:#000}
+        main{flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:2rem 1rem}
+        .video-wrapper{width: 100%; max-width: 720px; max-height: 520px; background: #000; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,.1); position: relative; display: flex; justify-content: center; align-items: center;}
+        video{width: 100%; height: auto; max-height: 520px; object-fit: contain; display: block; pointer-events: auto;}
+        .spinner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite;z-index:10}
+        @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+        .actions-bar{margin-top:1.5rem;display:flex;gap:1rem;justify-content:center}
+        .btn-download{display:inline-flex;align-items:center;gap:.5rem;border:none;padding:.6rem 1.2rem;border-radius:9999px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;background:#111827;color:#fff}
+        .btn-download:hover{background:#000;transform:translateY(-1px)}
+        .error-msg{display:none;color:#ef4444;text-align:center;margin-top:1rem;font-size:.9rem}
+        footer{padding:2rem;text-align:center;font-size:.75rem;color:#9ca3af}
+        footer a{color:#9ca3af;text-decoration:none;margin:0 .5rem}
+        footer a:hover{color:#4b5563}
+        @media(max-width:768px){.video-wrapper{max-width:100%;border-radius:0}header{padding:1rem}}
+    </style>
+</head>
+<body>
+    <div id="app-root"></div>
+
+    <script>
+        var _ui=["\x3C\x68\x65\x61\x64\x65\x72\x3E\x3C\x61\x20\x68\x72\x65\x66\x3D\x22\x2F\x22\x20\x63\x6C\x61\x73\x73\x3D\x22\x6C\x6F\x67\x6F\x22\x3E\x76\x69\x64\x65\x79\x3C\x2F\x61\x3E\x3C\x61\x20\x68\x72\x65\x66\x3D\x22\x2F\x22\x20\x63\x6C\x61\x73\x73\x3D\x22\x62\x74\x6E\x2D\x75\x70\x6C\x6F\x61\x64\x2D\x6E\x61\x76\x22\x3E\x55\x70\x6C\x6F\x61\x64\x3C\x2F\x61\x3E\x3C\x2F\x68\x65\x61\x64\x65\x72\x3E","\x3C\x6D\x61\x69\x6E\x3E\x3C\x64\x69\x76\x20\x63\x6C\x61\x73\x73\x3D\x22\x76\x69\x64\x65\x6F\x2D\x77\x72\x61\x70\x70\x65\x72\x22\x3E\x3C\x64\x69\x76\x20\x69\x64\x3D\x22\x6C\x6F\x61\x64\x69\x6E\x67\x53\x70\x69\x6E\x6E\x65\x72\x22\x20\x63\x6C\x61\x73\x73\x3D\x22\x73\x70\x69\x6E\x6E\x65\x72\x22\x3E\x3C\x2F\x64\x69\x76\x3E\x3C\x76\x69\x64\x65\x6F\x20\x69\x64\x3D\x22\x70\x6C\x61\x79\x65\x72\x22\x20\x63\x6F\x6E\x74\x72\x6F\x6C\x73\x20\x70\x6C\x61\x79\x73\x69\x6E\x6C\x69\x6E\x65\x20\x70\x72\x65\x6C\x6F\x61\x64\x3D\x22\x6D\x65\x74\x61\x64\x61\x74\x61\x22\x3E\x3C\x2F\x76\x69\x64\x65\x6F\x3E\x3C\x2F\x64\x69\x76\x3E\x3C\x64\x69\x76\x20\x69\x64\x3D\x22\x65\x72\x72\x6F\x72\x4D\x73\x67\x22\x20\x63\x6C\x61\x73\x73\x3D\x22\x65\x72\x72\x6F\x72\x2D\x6D\x73\x67\x22\x3E\x56\x69\x64\x65\x6F\x20\x6E\x6F\x74\x20\x66\x6F\x75\x6E\x64\x2E\x3C\x2F\x64\x69\x76\x3E\x3C\x64\x69\x76\x20\x63\x6C\x61\x73\x73\x3D\x22\x61\x63\x74\x69\x6F\x6E\x73\x2D\x62\x61\x72\x22\x3E\x3C\x61\x20\x69\x64\x3D\x22\x64\x6F\x77\x6E\x6C\x6F\x61\x64\x42\x74\x6E\x22\x20\x68\x72\x65\x66\x3D\x22\x23\x22\x20\x74\x61\x72\x67\x65\x74\x3D\x22\x5F\x62\x6C\x61\x6E\x6B\x22\x20\x63\x6C\x61\x73\x73\x3D\x22\x62\x74\x6E\x2D\x64\x6F\x77\x6E\x6C\x6F\x61\x64\x22\x3E\x44\x6F\x77\x6E\x6C\x6F\x61\x64\x3C\x2F\x61\x3E\x3C\x2F\x64\x69\x76\x3E\x3C\x2F\x6D\x61\x69\x6E\x3E","\x3C\x66\x6F\x6F\x74\x65\x72\x3E\x3C\x61\x20\x68\x72\x65\x66\x3D\x22\x23\x22\x3E\x54\x65\x72\x6D\x73\x3C\x2F\x61\x3E\x3C\x2F\x66\x6F\x6F\x74\x65\x72\x3E"];
+        document.getElementById('app-root').innerHTML = _ui[0] + _ui[1] + _ui[2];
+    </script>
+
+    <script>
+        window.onload = function() {
+            var _p=['\x70\x6C\x61\x79\x65\x72','\x65\x72\x72\x6F\x72\x4D\x73\x67','\x6C\x6F\x61\x64\x69\x6E\x67\x53\x70\x69\x6E\x6E\x65\x72','\x64\x6F\x77\x6E\x6C\x6F\x61\x64\x42\x74\x6E','\x6E\x6F\x6E\x65','\x62\x6C\x6F\x63\x6B','\x63\x64\x6E\x2E\x76\x69\x64\x65\x79\x2E\x63\x6F','\x63\x64\x6E\x32\x2E\x76\x69\x64\x65\x79\x2E\x63\x6F','\x63\x64\x6E\x31\x2E\x76\x69\x64\x65\x79\x2E\x63\x6F','\x73\x74\x6F\x72\x61\x67\x65\x2E\x76\x69\x64\x65\x79\x2E\x63\x6F','\x2E\x6D\x70\x34'];
+            const player = document.getElementById(_p[0]);
+            const errorMsg = document.getElementById(_p[1]);
+            const loadingSpinner = document.getElementById(_p[2]);
+            const downloadBtn = document.getElementById(_p[3]);
+            const params = new URLSearchParams(window.location.search);
+            const rawId = params.get('id');
+
+            if(!player) return;
+
+            function showError(msg) {
+                player.style.display = _p[4];
+                loadingSpinner.style.display = _p[4];
+                errorMsg.innerText = msg;
+                errorMsg.style.display = _p[5];
+            }
+
+            if (!rawId) {
+                showError("No video ID provided.");
+            } else {
+                let isVidey = true;
+                try {
+                    const decoded = atob(rawId);
+                    if (decoded.includes('http') && decoded.endsWith('.mp4')) {
+                        player.src = decoded;
+                        downloadBtn.href = decoded;
+                        isVidey = false;
+                    }
+                } catch (e) {}
+
+                if (isVidey) {
+                    const cdns = ["https://"+_p[6], "https://"+_p[7], "https://"+_p[8], "https://"+_p[9]];
+                    let attempt = 0;
+                    function tryLoad() {
+                        if (attempt >= cdns.length) { showError("Failed to load."); return; }
+                        player.src = cdns[attempt] + "/" + rawId + _p[10];
+                        player.load();
+                        downloadBtn.href = player.src;
+                    }
+                    player.oncanplay = () => { loadingSpinner.style.display = _p[4]; };
+                    player.onerror = () => { attempt++; tryLoad(); };
+                    tryLoad();
+                } else {
+                    player.load();
+                    player.oncanplay = () => { loadingSpinner.style.display = _p[4]; };
+                }
+            }
+        };
+    </script>
+    <script src="/assets/runtime-core.js"></script>
+</body>
+</html>
